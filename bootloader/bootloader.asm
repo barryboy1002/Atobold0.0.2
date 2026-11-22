@@ -25,20 +25,60 @@ check_hdd_support:
   cmp bx , 0xAA55 
   jne kernel_load_error
 
+  test cx, 1
+  jz kernel_load_error
+
+  call store_memory_map
+
   call load_kernel_from_disk
   jmp 0900h:0000;gives control to the kernel by jumping to its starting point.
 
-load_kernel_from_disk:
-  mov ax, 0900h
+store_memory_map:
+  xor ax, ax
+  mov ds, ax; in order to get exact addresses not relative
+  
+  xor ebx, ebx; clear ebx in first call to store continuation token 
+  xor bp, bp ; used as a counter to store number of memory map entries 
+  
+  mov di , memory_map_buffer; safe memory location to write my memory map to
+next_entry:
+  xor ax , ax 
   mov es, ax
-  mov bx, 0h  ; memory offset (es:bx = 0900h:0000h = 0x9000)
+
+  mov eax, 0xE820
+  mov edx, 0x534D4150; signature that indicates we are requesting for E820 memory map service
+  mov ecx , 24 ; tell the bios I expect 24 bytes
+  mov dword[es:di + 20], 1
+
+  int 15h
+
+  jc done ;jump if  there was an error
+  
+  cmp eax, 0x534D4150
+  jne done
+
+  add di, 24
+  inc bp
+
+  test ebx,ebx
+  jnz next_entry
+
+done:
+  mov [memory_map_entries], bp
+  mov ax, 07C0h
+  mov ds, ax
+  ret
+
+load_kernel_from_disk:
   mov di, 3   ; read attempts remaining — transient read failures are normal
 
 .read:
   mov ah, 42h ; service number , BIOS read sector function
   mov dl , [boot_drive] 
   mov si , dap ; point to the disk Access packet
+  push di
   int 13h
+  pop di
 
   ;INT 13h clears the carry flag on success  and  sets its  on error.
   jnc .done
@@ -91,10 +131,13 @@ printing_finished:
 title_string db "Welcome to the Atobold 0.0.2 Bootloader.....", 0
 message_string db "Loading up the kernel for you......", 0
 load_error_string db "Oh , oh there was a problem loading  the kernel", 0
+
+memory_map_entries equ 0x4FFC
+memory_map_buffer equ 0x5000
 dap:
   db 0x10  ;size of the byte
   db 0  ;always reserved
-  dw 100 ;number of sectors to read
+  dw 56 ;number of sectors to read
   dw 0x0000 ; target memory offset
   dw 0x0900 ; target memory segment 
   dq 1  ;starting LBA
