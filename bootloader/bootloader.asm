@@ -112,20 +112,11 @@ print_char:
     jmp print_char
 
 printing_finished:
-  ;print new line 
-  mov al , 10d; ASCII code for new line
-  int 10h 
+  mov al, 13
+  int 10h
 
-  ;read current  cursor position 
-  mov ah, 03h ; function to read current cursor position
-  mov bh ,0 ;page number for default page
-  int 10h ; now used to read  cursor postion 
-
-  ;move cursor to beginning 
-  mov ah, 02h ; fucntion to set cursor position
-  mov dl, 0 ; column  number(0  for beginning of line)
-  int 10h ;0x10 to set cursor pos 
-
+  mov al, 10
+  int 10h
   ret 
 
 title_string db "Welcome to the Atobold 0.0.2 Bootloader.....", 0
