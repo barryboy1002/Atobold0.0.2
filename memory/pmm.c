@@ -17,10 +17,10 @@ void bitmap_set_frame(uint32_t frame_index){
   bitmap[bitmap_index] |= (1U << bit_index);
 }
 
-void* alloc_frame(){
+void* alloc_frame(void){
   uint32_t frame_i;
   for(frame_i = 0; frame_i < total_frames; frame_i++){
-    uint32_t is_reserved = (bitmap[frame_i/32] &(1U << (frame % 32)));
+    uint32_t is_reserved = (bitmap[frame_i/32] &(1U << (frame_i % 32)));
     if(!is_reserved){
       bitmap_set_frame(frame_i);
       return  (void *)(frame_i * FRAME_SIZE);
@@ -124,7 +124,7 @@ void init_pmm(void){
     bitmap_set_frame(video_frame_index);
   }
 
-  print_bitmap_summary();
+  //print_bitmap_summary();
 }
 
 

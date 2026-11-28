@@ -20,7 +20,7 @@ void init_pmm(void);
 void bitmap_set_frame(uint32_t frame_index);
 void bitmap_clear_frame(uint32_t frame_index);
 void print_bitmap_summary(void);
-void alloc_frame(void);
+void * alloc_frame(void);
 void free_frame(void *);
 
 #endif 
