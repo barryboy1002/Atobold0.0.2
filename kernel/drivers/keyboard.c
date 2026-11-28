@@ -1,7 +1,6 @@
 #include "kernel/drivers/keyboard.h"
 #include "kernel/interrupts.h"
 #include "kernel/drivers/vga_text.h"
-#include "lib/stdint.h"
 
 #define PS2_DATA 0x60
 #define PS2_COMMAND  0x64
@@ -117,9 +116,9 @@ static void ps2_write_comm(uint8_t command){
 static bool sc_checker(uint8_t sc_code, const char * err_string){
   if(ps2_read_data() != sc_code){
     vga_text_writeline(&terminal, err_string);
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }
 
 void ps2_controller_init () {
@@ -139,11 +138,11 @@ void ps2_controller_init () {
 
   //controller self test
   ps2_write_comm(SELF_TEST);
-  if (sc_checker(0x55, "failed self controller test") == FALSE) return;
+  if (sc_checker(0x55, "failed self controller test") == false) return;
   
   //interface test 
   ps2_write_comm(0xAB);
-  if(sc_checker(0x00 , "failed internal test") == FALSE) return;
+  if(sc_checker(0x00 , "failed internal test") == false) return;
   
   //enable first ps/2 port
   ps2_write_comm(0xAE);
@@ -153,18 +152,18 @@ void ps2_controller_init () {
 void ps2_keyboard_init (){
   //static uint8_t retry = 3;
   ps2_write_data(0xFF);
-  if(sc_checker(0xFA, "failed to reset keyboard") == FALSE) return;
-  if(sc_checker(0xAA, "failed assurance test") == FALSE) return; 
+  if(sc_checker(0xFA, "failed to reset keyboard") == false) return;
+  if(sc_checker(0xAA, "failed assurance test") == false) return; 
   
   
   ps2_write_data(0xF0);
-  if (sc_checker(0xFA, "failed to set scancode") == FALSE) return;
+  if (sc_checker(0xFA, "failed to set scancode") == false) return;
 
   ps2_write_data(0x02);
-  if (sc_checker(0xFA, "failed to set scancode") == FALSE) return;
+  if (sc_checker(0xFA, "failed to set scancode") == false) return;
 
   ps2_write_data(0xF4);
-  if (sc_checker(0xFA, "failed to enable scanning") == FALSE)  return;
+  if (sc_checker(0xFA, "failed to enable scanning") == false)  return;
 
   ps2_write_comm(0x20);
   uint8_t config = ps2_read_data();
