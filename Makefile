@@ -15,6 +15,7 @@ QEMU     ?= qemu-system-i386
 BUILD_DIR  := build
 INCLUDE_DIR := include
 KERNEL_DIR := kernel
+MEMORY_DIR := memory
 DRIVERS := $(KERNEL_DIR)/drivers
 UTILS := $(KERNEL_DIR)/utils
 BOOT_SRC   := bootloader/bootloader.asm
@@ -23,12 +24,14 @@ LDSCRIPT   := $(KERNEL_DIR)/linker.ld
 
 C_SRCS := $(KERNEL_DIR)/kernel_main.c $(DRIVERS)/vga_text.c \
           $(DRIVERS)/serial.c $(KERNEL_DIR)/interrupts.c \
-					$(DRIVERS)/timer.c $(UTILS)/sleep.c $(DRIVERS)/keyboard.c
-C_OBJS := $(patsubst $(KERNEL_DIR)/%.c,$(BUILD_DIR)/%.o,$(C_SRCS))
+					$(DRIVERS)/timer.c $(UTILS)/sleep.c $(DRIVERS)/keyboard.c \
+					$(MEMORY_DIR)/pmm.c
+
+C_OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(C_SRCS))
 
 # The bootloader reads this many 512-byte sectors of kernel at 0x9000.
 # Keep in sync with `mov al, 60` in bootloader/bootloader.asm.
-KERNEL_SECTORS ?= 100 
+KERNEL_SECTORS ?= 50 
 
 CFLAGS := -m32 -ffreestanding -nostdlib -fno-pie -fno-stack-protector \
           -fno-asynchronous-unwind-tables -Wall -Wextra -g -I$(INCLUDE_DIR)
@@ -56,8 +59,8 @@ $(BUILD_DIR)/basic_kernel.o: $(ENTRY_SRC) | $(BUILD_DIR)
 $(BUILD_DIR)/isr.o: $(KERNEL_DIR)/isr.asm | $(BUILD_DIR)
 	$(NASM) -f elf32 -g -F dwarf $< -o $@
 
-$(BUILD_DIR)/%.o: $(KERNEL_DIR)/%.c | $(BUILD_DIR)
-	mkdir -p $(@D)
+$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # basic_kernel.o must come first: its `start` label has to land on the

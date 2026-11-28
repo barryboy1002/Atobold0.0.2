@@ -4,9 +4,11 @@
 #include "kernel/drivers/timer.h"
 #include "kernel/utils/sleep.h"
 #include "kernel/drivers/keyboard.h"
+#include "memory/pmm.h"
 
 
 vga_text terminal;
+
 void terminal_setup()
 {
   vga_text_init(&terminal);
@@ -19,6 +21,7 @@ void terminal_setup()
   /* one boot banner on both outputs: the screen and COM1 */
   vga_text_writeline(&terminal, "Atobold 0.0.2");
   serial_write("Atobold 0.0.2\n");
+  init_pmm();
 
 #ifdef CRASH_DEMO
   /* deliberate fault so the exception reporter can be seen and tested;

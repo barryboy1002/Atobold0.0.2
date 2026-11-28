@@ -1,0 +1,26 @@
+#ifndef PMM_H
+#define PMM_H
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+
+#define FRAME_SIZE 4096
+#define BITMAP_BASE 0x100000
+
+typedef struct {
+  uint64_t base;
+  uint64_t length;
+  uint32_t type;
+  uint32_t attributes;
+
+}__attribute__((packed)) memory_map_entry_t;
+
+void init_pmm(void);
+void bitmap_set_frame(uint32_t frame_index);
+void bitmap_clear_frame(uint32_t frame_index);
+void print_bitmap_summary(void);
+void alloc_frame(void);
+void free_frame(void *);
+
+#endif 

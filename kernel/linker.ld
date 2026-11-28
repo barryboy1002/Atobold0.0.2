@@ -4,6 +4,8 @@ SECTIONS
 {
   . =  0x9000;
 
+  _kernel_start = .;
+
   .text :
   {
     *(.text*)  
@@ -24,5 +26,7 @@ SECTIONS
     . = ALIGN(4);
     __bss_end = .;
   }
+
+  _kernel_end = .;
   
 }

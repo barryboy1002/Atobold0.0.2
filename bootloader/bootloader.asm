@@ -34,28 +34,39 @@ check_hdd_support:
   jmp 0900h:0000;gives control to the kernel by jumping to its starting point.
 
 store_memory_map:
-  xor ax, ax
+  push ds
+  push es
+ 
+ xor ax, ax
   mov ds, ax; in order to get exact addresses not relative
+  mov es, ax
   
+  mov di , memory_map_buffer; safe memory location to write my memory map to
   xor ebx, ebx; clear ebx in first call to store continuation token 
   xor bp, bp ; used as a counter to store number of memory map entries 
   
-  mov di , memory_map_buffer; safe memory location to write my memory map to
 next_entry:
-  xor ax , ax 
-  mov es, ax
-
+  ; maximum of 32 entries
+  cmp bp, 32
+  jae done
+  
+  mov dword[es:di + 20], 1
+  
   mov eax, 0xE820
   mov edx, 0x534D4150; signature that indicates we are requesting for E820 memory map service
   mov ecx , 24 ; tell the bios I expect 24 bytes
-  mov dword[es:di + 20], 1
 
   int 15h
 
   jc done ;jump if  there was an error
   
+  ;validate the signature
   cmp eax, 0x534D4150
   jne done
+
+  ;atleast 20 bytes must have been returned
+  cmp ecx, 20
+  jb error
 
   add di, 24
   inc bp
@@ -65,9 +76,16 @@ next_entry:
 
 done:
   mov [memory_map_entries], bp
-  mov ax, 07C0h
-  mov ds, ax
+  pop es
+  pop ds
   ret
+
+error:
+  ;Does not silently accept an incomplete memory map
+  mov word [memory_map_entries], 0
+  pop es
+  pop ds
+  jmp kernel_load_error
 
 load_kernel_from_disk:
   mov di, 3   ; read attempts remaining — transient read failures are normal
