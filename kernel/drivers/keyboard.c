@@ -1,6 +1,4 @@
 #include "kernel/drivers/keyboard.h"
-#include "kernel/interrupts.h"
-#include "kernel/drivers/vga_text.h"
 
 #define PS2_DATA 0x60
 #define PS2_COMMAND  0x64

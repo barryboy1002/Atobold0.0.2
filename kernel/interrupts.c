@@ -4,7 +4,7 @@
 #include "kernel/drivers/vga_text.h"
 #include "kernel/drivers/timer.h"
 #include "kernel/drivers/keyboard.h"
-
+#include "memory/vmm.h"
 
 /* IDT gate: present, DPL 0, 32-bit interrupt gate. Interrupt gates
    clear IF on entry, so a handler can never nest with an IRQ. */
@@ -102,14 +102,6 @@ void interrupts_init(void)
 
 /* ---------------- exception reporter ---------------- */
 
-/* the frame built by isr_common in isr.asm, from low address up */
-typedef struct {
-  uint32_t gs, fs, es, ds;
-  uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax; /* pusha order */
-  uint32_t vector, error_code;
-  uint32_t eip, cs, eflags;
-  /* the esp field is the pusha snapshot: it points at `vector` */
-} interrupt_frame;
 
 void pic_send_eoi(uint8_t irq){
   if(irq >= 8)
@@ -235,17 +227,7 @@ void fault_handler(interrupt_frame *frame)
   report(&screen, line);
 
   if (frame->vector == 14) {
-    p = append_str(line, "PAGE FAULT at ");
-    p = append_hex32(p, cr2);
-    p = append_str(p, ": ");
-    p = append_str(p, (frame->error_code & 0x2) ? "write" : "read");
-    p = append_str(p,
-      (frame->error_code & 0x4) ? " from user" : " from kernel");
-    p = append_str(p,
-      (frame->error_code & 0x1) ? ", page present" : ", page not present");
-    p = append_str(p, "\n");
-    *p = '\0';
-    report(&screen, line);
+    page_fault_handler(frame);
   }
 
   report(&screen, "\nSystem halted.\n");

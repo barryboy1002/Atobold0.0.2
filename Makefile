@@ -25,7 +25,7 @@ LDSCRIPT   := $(KERNEL_DIR)/linker.ld
 C_SRCS := $(KERNEL_DIR)/kernel_main.c $(DRIVERS)/vga_text.c \
           $(DRIVERS)/serial.c $(KERNEL_DIR)/interrupts.c \
 					$(DRIVERS)/timer.c $(UTILS)/sleep.c $(DRIVERS)/keyboard.c \
-					$(MEMORY_DIR)/pmm.c
+					$(MEMORY_DIR)/pmm.c $(MEMORY_DIR)/vmm.c $(KERNEL_DIR)/kernel_utils.c
 
 C_OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(C_SRCS))
 
@@ -59,14 +59,17 @@ $(BUILD_DIR)/basic_kernel.o: $(ENTRY_SRC) | $(BUILD_DIR)
 $(BUILD_DIR)/isr.o: $(KERNEL_DIR)/isr.asm | $(BUILD_DIR)
 	$(NASM) -f elf32 -g -F dwarf $< -o $@
 
+$(BUILD_DIR)/vmma.o: $(MEMORY_DIR)/vmm.asm | $(BUILD_DIR)
+	$(NASM) -f elf32 -g -F dwarf $< -o $@
+
 $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # basic_kernel.o must come first: its `start` label has to land on the
 # 0x9000 entry address the bootloader jumps to.
-$(BUILD_DIR)/kernel.elf: $(LDSCRIPT) $(BUILD_DIR)/basic_kernel.o $(BUILD_DIR)/isr.o $(C_OBJS) | $(BUILD_DIR)
-	$(LD) -m elf_i386 -T $(LDSCRIPT) $(BUILD_DIR)/basic_kernel.o $(BUILD_DIR)/isr.o $(C_OBJS) -o $@
+$(BUILD_DIR)/kernel.elf: $(LDSCRIPT) $(BUILD_DIR)/basic_kernel.o $(BUILD_DIR)/isr.o  $(BUILD_DIR)/vmma.o $(C_OBJS) | $(BUILD_DIR)
+	$(LD) -m elf_i386 -T $(LDSCRIPT) $(BUILD_DIR)/basic_kernel.o $(BUILD_DIR)/isr.o $(BUILD_DIR)/vmma.o  $(C_OBJS) -o $@
 
 $(BUILD_DIR)/kernel.bin: $(BUILD_DIR)/kernel.elf
 	$(OBJCOPY) -O binary $< $@
