@@ -8,7 +8,7 @@ void vga_text_init(vga_text * terminal)
   terminal->height = 25;
   terminal->buffer = (volatile uint16_t *)0xB8000;
   
-  vga_text_set_color(terminal, VGA_COLOR_WHITE, VGA_COLOR_DARK_GREY);
+  vga_text_set_color(terminal, VGA_COLOR_WHITE, VGA_COLOR_BLACK);
   vga_text_clear(terminal);
 }
 

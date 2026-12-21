@@ -25,13 +25,14 @@ LDSCRIPT   := $(KERNEL_DIR)/linker.ld
 C_SRCS := $(KERNEL_DIR)/kernel_main.c $(DRIVERS)/vga_text.c \
           $(DRIVERS)/serial.c $(KERNEL_DIR)/interrupts.c \
 					$(DRIVERS)/timer.c $(UTILS)/sleep.c $(DRIVERS)/keyboard.c \
-					$(MEMORY_DIR)/pmm.c $(MEMORY_DIR)/vmm.c $(KERNEL_DIR)/kernel_utils.c
+					$(MEMORY_DIR)/pmm.c $(MEMORY_DIR)/vmm.c $(KERNEL_DIR)/kernel_utils.c \
+					$(MEMORY_DIR)/heap.c
 
 C_OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(C_SRCS))
 
 # The bootloader reads this many 512-byte sectors of kernel at 0x9000.
 # Keep in sync with `mov al, 60` in bootloader/bootloader.asm.
-KERNEL_SECTORS ?= 50 
+KERNEL_SECTORS ?= 60 
 
 CFLAGS := -m32 -ffreestanding -nostdlib -fno-pie -fno-stack-protector \
           -fno-asynchronous-unwind-tables -Wall -Wextra -g -I$(INCLUDE_DIR)

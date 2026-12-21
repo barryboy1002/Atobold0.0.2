@@ -11,6 +11,8 @@ page_directory_t *  current_directory;
 void init_vmm(void){
   kernel_directory = alloc_frame();
   page_table_t * tbl_ptr = alloc_frame();
+
+  //Identity mapping the first 4MB of memory
   
   memset(kernel_directory , 0 ,4096);
   memset(tbl_ptr, 0 , 4096);
@@ -56,7 +58,7 @@ void unmap_page(uint32_t virtual_address)
   uint32_t dir_entry = (* current_directory)[dir_index];
 
   page_table_t * selected_table = (page_table_t * ) (dir_entry & 0xFFFFF000);
-  if(!dir_entry& PAGE_PRESENT){
+  if(!(dir_entry& PAGE_PRESENT)){
     return;
   }
 

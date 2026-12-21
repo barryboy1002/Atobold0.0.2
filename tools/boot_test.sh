@@ -58,7 +58,7 @@ fi
 
 # first VGA cell should be the 'A' of the banner (0x41) with the
 # white-on-grey attribute (0x8F): halfword 0x8f41
-if ! command grep -qi "0x8f41" "$MONITOR_LOG"; then
+if ! command grep -qi "0x0f41" "$MONITOR_LOG"; then
   echo "FAIL: banner not found in VGA text memory; monitor output:"
   tail -n +1 "$MONITOR_LOG"
   exit 1

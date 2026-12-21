@@ -12,6 +12,8 @@
 #define RESERVED_FAULT (1<<3)
 #define INSTRUCTION_FETCH_FAULT (1<<4)
 
+#define PAGE_SIZE 4096
+
 #include "kernel/interrupts.h"
 #include <stdint.h>
 
